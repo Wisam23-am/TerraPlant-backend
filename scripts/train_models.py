@@ -6,6 +6,7 @@ Jalankan dari direktori AgroPredict-backend:
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 import joblib
@@ -39,16 +40,20 @@ def train_and_export(csv_path: Path, artifacts_dir: Path, n_clusters: int = 5, r
     )
 
     # 1. K-NN (metode utama)
+    t0 = time.perf_counter()
     knn_pipeline = Pipeline([
         ("scaler", StandardScaler()),
         ("knn", KNeighborsClassifier(n_neighbors=5)),
     ])
     knn_pipeline.fit(X_train, y_train)
+    knn_time = round(time.perf_counter() - t0, 4)
     knn_pred = knn_pipeline.predict(X_test)
 
     # 2. CART (pembanding)
+    t0 = time.perf_counter()
     cart_model = DecisionTreeClassifier(random_state=random_state)
     cart_model.fit(X_train, y_train)
+    cart_time = round(time.perf_counter() - t0, 4)
     cart_pred = cart_model.predict(X_test)
 
     # 3. K-Means (segmentasi kondisi lahan)
@@ -74,6 +79,26 @@ def train_and_export(csv_path: Path, artifacts_dir: Path, n_clusters: int = 5, r
         for f in FEATURES
     }
 
+    # Ringkasan rata-rata dataset untuk Dashboard
+    dataset_summary = {
+        f: {
+            "mean": round(float(df[f].mean()), 2),
+            "min": round(float(df[f].min()), 2),
+            "max": round(float(df[f].max()), 2),
+        }
+        for f in FEATURES
+    }
+
+    # Feature importance dari CART
+    feature_importances = sorted(
+        [
+            {"feature": f, "importance": round(float(imp), 4)}
+            for f, imp in zip(FEATURES, cart_model.feature_importances_)
+        ],
+        key=lambda item: item["importance"],
+        reverse=True,
+    )
+
     labels = sorted(y.unique().tolist())
     metrics = {
         "model_version": MODEL_VERSION,
@@ -82,15 +107,19 @@ def train_and_export(csv_path: Path, artifacts_dir: Path, n_clusters: int = 5, r
         "n_train": int(len(X_train)),
         "n_test": int(len(X_test)),
         "labels": labels,
+        "dataset_summary": dataset_summary,
+        "feature_importances": feature_importances,
         "knn": {
             "accuracy": round(float(accuracy_score(y_test, knn_pred)), 4),
             "macro_f1": round(float(f1_score(y_test, knn_pred, average="macro")), 4),
+            "training_time_sec": knn_time,
             "confusion_matrix": confusion_matrix(y_test, knn_pred, labels=labels).tolist(),
             "classification_report": classification_report(y_test, knn_pred, output_dict=True),
         },
         "cart": {
             "accuracy": round(float(accuracy_score(y_test, cart_pred)), 4),
             "macro_f1": round(float(f1_score(y_test, cart_pred, average="macro")), 4),
+            "training_time_sec": cart_time,
             "confusion_matrix": confusion_matrix(y_test, cart_pred, labels=labels).tolist(),
             "classification_report": classification_report(y_test, cart_pred, output_dict=True),
         },

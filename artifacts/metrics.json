@@ -28,9 +28,77 @@
     "rice",
     "watermelon"
   ],
+  "dataset_summary": {
+    "N": {
+      "mean": 50.55,
+      "min": 0.0,
+      "max": 140.0
+    },
+    "P": {
+      "mean": 53.36,
+      "min": 5.0,
+      "max": 145.0
+    },
+    "K": {
+      "mean": 48.15,
+      "min": 5.0,
+      "max": 205.0
+    },
+    "temperature": {
+      "mean": 25.62,
+      "min": 8.83,
+      "max": 43.68
+    },
+    "humidity": {
+      "mean": 71.48,
+      "min": 14.26,
+      "max": 99.98
+    },
+    "ph": {
+      "mean": 6.47,
+      "min": 3.5,
+      "max": 9.94
+    },
+    "rainfall": {
+      "mean": 103.46,
+      "min": 20.21,
+      "max": 298.56
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "rainfall",
+      "importance": 0.3543
+    },
+    {
+      "feature": "P",
+      "importance": 0.225
+    },
+    {
+      "feature": "humidity",
+      "importance": 0.1493
+    },
+    {
+      "feature": "K",
+      "importance": 0.1108
+    },
+    {
+      "feature": "N",
+      "importance": 0.0988
+    },
+    {
+      "feature": "temperature",
+      "importance": 0.0544
+    },
+    {
+      "feature": "ph",
+      "importance": 0.0074
+    }
+  ],
   "knn": {
     "accuracy": 0.9795,
     "macro_f1": 0.9793,
+    "training_time_sec": 0.0108,
     "confusion_matrix": [
       [
         20,
@@ -712,6 +780,7 @@
   "cart": {
     "accuracy": 0.9795,
     "macro_f1": 0.9794,
+    "training_time_sec": 0.019,
     "confusion_matrix": [
       [
         20,
